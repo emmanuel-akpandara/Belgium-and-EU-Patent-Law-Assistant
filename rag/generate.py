@@ -33,7 +33,7 @@ def _get_llm_client(custom_openai_key: str | None = None) -> tuple[OpenAI, str]:
         base_url="https://api.groq.com/openai/v1",
         api_key=DEFAULT_GROQ_KEY
     )
-    return client, "llama-3.3-70b-versatile"
+    return client, "qwen/qwen3.6-27b"
 
 
 
