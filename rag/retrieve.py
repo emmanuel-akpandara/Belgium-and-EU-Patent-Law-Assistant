@@ -10,7 +10,7 @@ client = chromadb.PersistentClient(path="./vectorstore/db")
 collection = client.get_collection("patent_law")
 
 _all_data = collection.get(include=["documents","metadatas"])
-ALL_DOCS = _all_data["docuemnts"]
+ALL_DOCS = _all_data["documents"]
 ALL_METAS = _all_data["metadatas"]
 ALL_IDS = _all_data["ids"]
 
