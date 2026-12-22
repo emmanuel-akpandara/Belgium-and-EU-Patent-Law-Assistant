@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /* ---------------------------------------------------------------
    Config
@@ -255,6 +255,27 @@ export default function Home() {
 }
 
 /* ---------------------------------------------------------------
+   Logo, drawn inline so it never depends on a separate image request
+---------------------------------------------------------------- */
+function Logo({ className = "" }: { className?: string }) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a47b8" />
+          <stop offset="1" stopColor="#002277" />
+        </linearGradient>
+      </defs>
+      <path d="M32 3 L56 11 V29 C56 44.5 46 55.5 32 61 C18 55.5 8 44.5 8 29 V11 Z" fill={`url(#${id})`} stroke="#FFCC00" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M32.00,13.40 L32.50,14.81 L34.00,14.85 L32.81,15.76 L33.23,17.20 L32.00,16.35 L30.77,17.20 L31.19,15.76 L30.00,14.85 L31.50,14.81Z M39.75,15.48 L40.25,16.89 L41.75,16.93 L40.56,17.84 L40.98,19.28 L39.75,18.43 L38.52,19.28 L38.94,17.84 L37.75,16.93 L39.25,16.89Z M45.42,21.15 L45.92,22.56 L47.42,22.60 L46.23,23.51 L46.66,24.95 L45.42,24.10 L44.19,24.95 L44.61,23.51 L43.43,22.60 L44.92,22.56Z M47.50,28.90 L48.00,30.31 L49.50,30.35 L48.31,31.26 L48.73,32.70 L47.50,31.85 L46.27,32.70 L46.69,31.26 L45.50,30.35 L47.00,30.31Z M45.42,36.65 L45.92,38.06 L47.42,38.10 L46.23,39.01 L46.66,40.45 L45.42,39.60 L44.19,40.45 L44.61,39.01 L43.43,38.10 L44.92,38.06Z M39.75,42.32 L40.25,43.74 L41.75,43.77 L40.56,44.69 L40.98,46.12 L39.75,45.27 L38.52,46.12 L38.94,44.69 L37.75,43.77 L39.25,43.74Z M32.00,44.40 L32.50,45.81 L34.00,45.85 L32.81,46.76 L33.23,48.20 L32.00,47.35 L30.77,48.20 L31.19,46.76 L30.00,45.85 L31.50,45.81Z M24.25,42.32 L24.75,43.74 L26.25,43.77 L25.06,44.69 L25.48,46.12 L24.25,45.27 L23.02,46.12 L23.44,44.69 L22.25,43.77 L23.75,43.74Z M18.58,36.65 L19.08,38.06 L20.57,38.10 L19.39,39.01 L19.81,40.45 L18.58,39.60 L17.34,40.45 L17.77,39.01 L16.58,38.10 L18.08,38.06Z M16.50,28.90 L17.00,30.31 L18.50,30.35 L17.31,31.26 L17.73,32.70 L16.50,31.85 L15.27,32.70 L15.69,31.26 L14.50,30.35 L16.00,30.31Z M18.58,21.15 L19.08,22.56 L20.57,22.60 L19.39,23.51 L19.81,24.95 L18.58,24.10 L17.34,24.95 L17.77,23.51 L16.58,22.60 L18.08,22.56Z M24.25,15.48 L24.75,16.89 L26.25,16.93 L25.06,17.84 L25.48,19.28 L24.25,18.43 L23.02,19.28 L23.44,17.84 L22.25,16.93 L23.75,16.89Z" fill="#FFCC00" />
+      <circle cx="32" cy="31" r="9.2" fill="none" stroke="#ffffff" strokeWidth="1.8" />
+      <path d="M29 36.5 V25.5 H33.2 C35.6 25.5 37 26.9 37 29 C37 31.1 35.6 32.5 33.2 32.5 H29" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* ---------------------------------------------------------------
    Header
 ---------------------------------------------------------------- */
 function Header({
@@ -271,19 +292,18 @@ function Header({
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-surface/85 backdrop-blur">
       <div className="h-1 w-full bg-gradient-to-r from-eu-blue via-eu-blue to-eu-yellow" />
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="" className="h-10 w-10" />
-        <div className="leading-tight">
-          <div className="text-base font-semibold tracking-tight">Patent Law Assistant</div>
-          <div className="text-xs text-muted">Belgium &amp; European Union</div>
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+        <Logo className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
+        <div className="min-w-0 leading-tight">
+          <div className="truncate text-base font-semibold tracking-tight">Patent Law Assistant</div>
+          <div className="truncate text-xs text-muted">Belgium &amp; European Union</div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           {canClear && (
             <button
               onClick={onClear}
-              className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted transition hover:bg-surface-muted hover:text-foreground"
+              className="whitespace-nowrap rounded-lg border border-border px-2.5 py-1.5 text-sm text-muted transition hover:bg-surface-muted hover:text-foreground sm:px-3"
             >
               New chat
             </button>
@@ -414,8 +434,7 @@ function KeyDialog({
 function Welcome({ onPick }: { onPick: (q: string) => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center py-12 text-center fade-up">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.svg" alt="" className="mb-6 h-20 w-20 drop-shadow-md" />
+      <Logo className="mb-6 h-20 w-20 drop-shadow-md" />
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         Your guide to European patent law
       </h1>
@@ -468,8 +487,7 @@ function AssistantCard({ message }: { message: AssistantMessage }) {
 
   return (
     <div className="flex gap-3 fade-up">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.svg" alt="" className="mt-1 h-8 w-8 shrink-0" />
+      <Logo className="mt-1 h-8 w-8 shrink-0" />
       <div
         className={`min-w-0 flex-1 rounded-2xl rounded-tl-md border bg-surface p-5 shadow-sm ${
           isError ? "border-red-300 dark:border-red-900" : "border-border"
@@ -683,19 +701,21 @@ function Composer({
   const nearLimit = value.length > MAX_LEN - 100;
 
   const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-xs transition ${
+    `shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition ${
       active
         ? "border-eu-blue bg-eu-blue text-white dark:border-eu-yellow dark:bg-eu-yellow dark:text-eu-blue-deep"
         : "border-border bg-surface text-muted hover:text-foreground"
     }`;
 
   return (
-    <div className="sticky bottom-0 z-10 bg-gradient-to-t from-background via-background to-transparent pt-6">
+    <div className="sticky bottom-0 z-10">
+      <div className="pointer-events-none h-6 bg-gradient-to-t from-background to-transparent" />
+      <div className="bg-background">
       <div className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-muted">Search in:</span>
+        <div className="-mx-4 mb-2 flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          <span className="mr-1 shrink-0 text-xs text-muted">Search in:</span>
           <button className={chip(filter === null)} onClick={() => onFilter(null)}>
-            All documents
+            All
           </button>
           {DOCUMENTS.map((d) => (
             <button key={d.id} className={chip(filter === d.id)} onClick={() => onFilter(d.id)} title={d.label}>
@@ -723,7 +743,7 @@ function Composer({
               }
             }}
             rows={1}
-            placeholder="Ask about EU or Belgian patent law…"
+            placeholder="Ask a patent law question…"
             className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-muted"
           />
           {loading ? (
@@ -760,6 +780,7 @@ function Composer({
             <>Answers are generated from the EPC, EPO Guidelines and Belgian Book XI. This is not legal advice.</>
           )}
         </p>
+      </div>
       </div>
     </div>
   );
