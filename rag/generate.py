@@ -22,10 +22,6 @@ Rules:
 
 
 def _get_llm_client(custom_openai_key: str | None = None) -> tuple[OpenAI, str]:
-    """
-    Routes to user-provided OpenAI key (BYOK) if supplied,
-    otherwise falls back to free-tier Groq API.
-    """
     if custom_openai_key and custom_openai_key.strip():
         client = OpenAI(api_key=custom_openai_key.strip())
         return client, "gpt-4o-mini"
@@ -34,10 +30,11 @@ def _get_llm_client(custom_openai_key: str | None = None) -> tuple[OpenAI, str]:
         raise ValueError("GROQ_API_KEY not found in environment and no custom OpenAI key provided.")
 
     client = OpenAI(
-        base_url="https://groq.com",
+        base_url="https://api.groq.com/openai/v1",
         api_key=DEFAULT_GROQ_KEY
     )
     return client, "llama-3.3-70b-versatile"
+
 
 
 def format_sources(chunks: list[dict]) -> list[dict]:
@@ -124,7 +121,8 @@ def stream_answer(
 ) -> Generator[str, None, None]:
     """
     Server-Sent Events (SSE) generator for real-time token streaming to Next.js.
-    First yields sources metadata, then streams text tokens, then yields [DONE].
+    First yields sources metadata, then streams text tokens, catches mid-stream
+    errors cleanly, and always finishes with [DONE].
     """
     chunks = retrieval.get("chunks", [])
     is_confident = retrieval.get("confident", False)
@@ -140,25 +138,30 @@ def stream_answer(
         yield "data: [DONE]\n\n"
         return
 
-    client, model_name = _get_llm_client(custom_openai_key)
-    sources = format_sources(chunks)
+    try:
+        client, model_name = _get_llm_client(custom_openai_key)
+        sources = format_sources(chunks)
 
-    # 1. Send citations & model metadata immediately so UI renders source badges right away
-    yield f"data: {json.dumps({'type': 'sources', 'sources': sources, 'model_used': model_name})}\n\n"
+        # 1. Send citations & model metadata immediately so UI renders source badges right away
+        yield f"data: {json.dumps({'type': 'sources', 'sources': sources, 'model_used': model_name})}\n\n"
 
-    # 2. Stream LLM tokens in real time
-    messages = _build_messages(question, chunks)
-    stream = client.chat.completions.create(
-        model=model_name,
-        messages=messages,
-        temperature=0.1,
-        max_tokens=700,
-        stream=True
-    )
+        # 2. Stream LLM tokens in real time
+        messages = _build_messages(question, chunks)
+        stream = client.chat.completions.create(
+            model=model_name,
+            messages=messages,
+            temperature=0.1,
+            max_tokens=700,
+            stream=True
+        )
 
-    for chunk in stream:
-        delta = chunk.choices[0].delta.content
-        if delta:
-            yield f"data: {json.dumps({'type': 'token', 'content': delta})}\n\n"
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                yield f"data: {json.dumps({'type': 'token', 'content': delta})}\n\n"
 
-    yield "data: [DONE]\n\n"
+    except Exception as e:
+        yield f"data: {json.dumps({'type': 'error', 'content': str(e)})}\n\n"
+
+    finally:
+        yield "data: [DONE]\n\n"

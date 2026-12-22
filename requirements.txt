@@ -1,4 +1,4 @@
---extra-index-url https://pytorch.org
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch
 fastapi
 uvicorn[standard]
@@ -10,3 +10,4 @@ rank-bm25
 openai
 slowapi
 gradio
+spaces

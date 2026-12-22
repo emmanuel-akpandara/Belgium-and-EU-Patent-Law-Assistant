@@ -1,6 +1,6 @@
 import spaces
 import gradio as gr
-from main import app as fastapi_app
+from api.main import app as fastapi_app
 
 @spaces.GPU
 def warmup():
